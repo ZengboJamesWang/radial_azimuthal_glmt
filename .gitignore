@@ -1,0 +1,6 @@
+.venv/
+.DS_Store
+__pycache__/
+.pytest_cache/
+output_d1/
+output_d3/

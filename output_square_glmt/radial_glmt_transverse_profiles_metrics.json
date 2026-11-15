@@ -1,0 +1,29 @@
+{
+  "x_1.0_um": {
+    "y_cut_peak_intensity": 12.79207044209356,
+    "y_cut_peak_coordinate_um": -0.010000000000000009,
+    "y_cut_center_intensity": 10.632997985014047,
+    "z_cut_peak_intensity": 12.792070442093566,
+    "z_cut_peak_coordinate_um": -0.010000000000000009,
+    "z_cut_center_intensity": 10.632997985014047,
+    "yz_relative_l2_difference": 8.931900812688982e-16
+  },
+  "x_1.9_um": {
+    "y_cut_peak_intensity": 3.765812118302856,
+    "y_cut_peak_coordinate_um": -0.33999999999999986,
+    "y_cut_center_intensity": 3.037208689660322,
+    "z_cut_peak_intensity": 3.7658121183028586,
+    "z_cut_peak_coordinate_um": -0.33999999999999986,
+    "z_cut_center_intensity": 3.037208689660322,
+    "yz_relative_l2_difference": 8.491778932954419e-16
+  },
+  "x_2.5_um": {
+    "y_cut_peak_intensity": 3.066959942787853,
+    "y_cut_peak_coordinate_um": -0.5,
+    "y_cut_center_intensity": 1.5402293418819477,
+    "z_cut_peak_intensity": 3.066959942787851,
+    "z_cut_peak_coordinate_um": 0.5,
+    "z_cut_center_intensity": 1.5402293418819477,
+    "yz_relative_l2_difference": 1.0776736181433787e-15
+  }
+}

@@ -1,0 +1,61 @@
+{
+  "method": "coherent angular-spectrum generalized Lorenz-Mie theory",
+  "coordinate_system": "sphere at origin; propagation +x; transverse plane y-z",
+  "incident_profile": "rho/sqrt(rho^2+epsRP^2) e_rho, truncated by a square aperture",
+  "parameters": {
+    "wavelength0": 1.0,
+    "sphere_diameter": 2.0,
+    "sphere_index": "(1.59+0j)",
+    "medium_index": 1.33,
+    "beam_waist": 1.0,
+    "profile": "regularized_constant",
+    "core_radius": 0.001,
+    "aperture_radius": 2.0,
+    "aperture_shape": "square",
+    "square_integration_order": 64,
+    "input_plane_x": -2.0,
+    "theta_max_deg": 80.0,
+    "n_theta": 32,
+    "n_phi": 48,
+    "incident_amplitude": 1.0,
+    "medium_wavelength": 0.7518796992481203,
+    "size_parameter": 8.35663645854885
+  },
+  "comsol_java_match": {
+    "matched": [
+      "vacuum wavelength",
+      "sphere diameter",
+      "sphere refractive index",
+      "medium refractive index",
+      "epsRP regularization",
+      "transverse half-width",
+      "input-boundary axial position",
+      "propagation direction"
+    ],
+    "aperture_match": "square COMSOL transverse boundary",
+    "maxwell_note": "the transverse COMSOL prescription is projected onto divergence-free propagating waves"
+  },
+  "verification": {
+    "incident_profile_relative_l2_error": 0.27531240093026466,
+    "rotational_symmetry": {
+      "mean_intensity": 2.785995514118858,
+      "max_relative_deviation": 0.05094597204509086,
+      "coefficient_of_variation": 0.0358978975840752
+    },
+    "angular_quadrature_relative_field_change": 1.6582972783549877e-08,
+    "base_quadrature": {
+      "n_theta": 32,
+      "n_phi": 48
+    },
+    "refined_quadrature": {
+      "n_theta": 34,
+      "n_phi": 96
+    }
+  },
+  "outputs": {
+    "cross_section_data": "output_square_glmt/radial_glmt_nearfield_E2_2D.npz",
+    "cross_section_figure": "output_square_glmt/radial_glmt_nearfield_E2_2D.png",
+    "axial_profile": "output_square_glmt/radial_glmt_axis_E2_1D.csv",
+    "axial_profile_figure": "output_square_glmt/radial_glmt_axis_E2_1D.png"
+  }
+}
