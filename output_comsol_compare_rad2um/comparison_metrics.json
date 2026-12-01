@@ -1,0 +1,89 @@
+{
+  "conditions": {
+    "wavelength0_um": 1.0,
+    "sphere_diameter_um": 2.0,
+    "sphere_index": "1.90",
+    "medium_index": 1.33,
+    "polarization": "radial",
+    "epsRP_um": 0.2,
+    "aperture": "square 4x4 um, no mask",
+    "input_plane_x_um": -2.0,
+    "n_theta": 48,
+    "n_phi": 48,
+    "square_integration_order": 64
+  },
+  "comparison": {
+    "x=1um": {
+      "relative_L2_difference": 0.11529734039041206,
+      "max_abs_difference": 26.950790158807052,
+      "max_abs_difference_pct_of_COMSOL_peak": 31.35588383960753,
+      "COMSOL_peak": 85.95130118693662,
+      "GLMT_peak": 78.74826200689856,
+      "COMSOL_axis": 28.363845354222565,
+      "GLMT_axis": 55.31463551302958,
+      "COMSOL_dark_core_width_um": 0.015672435110848388,
+      "GLMT_dark_core_width_um": 0.015695598700474087,
+      "n_points": 1654
+    },
+    "x=1.3um": {
+      "relative_L2_difference": 0.1003157632476546,
+      "max_abs_difference": 2.1764735379511517,
+      "max_abs_difference_pct_of_COMSOL_peak": 12.690155678278645,
+      "COMSOL_peak": 17.150881306180946,
+      "GLMT_peak": 15.036943209526513,
+      "COMSOL_axis": 17.122393442710543,
+      "GLMT_axis": 15.036642705458975,
+      "COMSOL_dark_core_width_um": 0.012862421108097526,
+      "GLMT_dark_core_width_um": NaN,
+      "n_points": 1706
+    },
+    "x=1.6um": {
+      "relative_L2_difference": 0.11209169031635427,
+      "max_abs_difference": 0.5298055711689127,
+      "max_abs_difference_pct_of_COMSOL_peak": 10.175223825984425,
+      "COMSOL_peak": 5.206819822635749,
+      "GLMT_peak": 4.790288796216685,
+      "COMSOL_axis": 5.162562008315045,
+      "GLMT_axis": 4.790243034762163,
+      "COMSOL_dark_core_width_um": 0.024873101637841892,
+      "GLMT_dark_core_width_um": NaN,
+      "n_points": 1679
+    },
+    "x=1.9um": {
+      "relative_L2_difference": 0.21761748830968913,
+      "max_abs_difference": 0.5438232377451129,
+      "max_abs_difference_pct_of_COMSOL_peak": 22.79272363915272,
+      "COMSOL_peak": 2.3859510884032664,
+      "GLMT_peak": 1.84729377441141,
+      "COMSOL_axis": 2.160200873059779,
+      "GLMT_axis": 1.8472708199640642,
+      "COMSOL_dark_core_width_um": 0.02155276918877453,
+      "GLMT_dark_core_width_um": NaN,
+      "n_points": 1653
+    },
+    "x=2.2um": {
+      "relative_L2_difference": 0.2698811765031186,
+      "max_abs_difference": 0.492866772586104,
+      "max_abs_difference_pct_of_COMSOL_peak": 39.7398679389142,
+      "COMSOL_peak": 1.240232537621187,
+      "GLMT_peak": 1.0049599419955486,
+      "COMSOL_axis": 1.0956181015232056,
+      "GLMT_axis": 0.9111191019206294,
+      "COMSOL_dark_core_width_um": 0.19849771039499545,
+      "GLMT_dark_core_width_um": 0.14373934624696524,
+      "n_points": 1668
+    },
+    "x=2.5um": {
+      "relative_L2_difference": 0.274849149242751,
+      "max_abs_difference": 0.3985166617979541,
+      "max_abs_difference_pct_of_COMSOL_peak": 32.841701975257315,
+      "COMSOL_peak": 1.2134470439388112,
+      "GLMT_peak": 1.019832663947723,
+      "COMSOL_axis": 0.7815010865094282,
+      "GLMT_axis": 0.630444521104618,
+      "COMSOL_dark_core_width_um": 0.1950011983257376,
+      "GLMT_dark_core_width_um": 0.1545114041482155,
+      "n_points": 1602
+    }
+  }
+}

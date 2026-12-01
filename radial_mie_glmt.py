@@ -7,8 +7,11 @@ boundary are supported.
 
     E_t(rho, x=0) = E0 * sqrt(2e) * (rho/w0) * exp[-(rho/w0)^2] e_rho.
 
-It is converted to a divergence-free angular spectrum of p-polarized plane
-waves.  Each plane-wave component is scattered by the sphere using the exact
+Azimuthal polarization (e_phi instead of e_rho) is selected with
+``polarization="azimuthal"``.
+
+It is converted to a divergence-free angular spectrum of plane waves
+(p-polarized for radial, s-polarized for azimuthal; both for a square window).  Each plane-wave component is scattered by the sphere using the exact
 Lorenz-Mie near-field solution supplied by miepython, then all complex fields
 are coherently summed.  This is an angular-spectrum implementation of GLMT for
 an arbitrary shaped beam; it is not an incoherent average of plane-wave Mie
@@ -39,13 +42,15 @@ from scipy.special import j1
 class SimulationParameters:
     wavelength0: float = 1.0
     sphere_diameter: float = 2.0
-    sphere_index: complex = 1.59 + 0.0j
+    sphere_index: complex = 1.90 + 0.0j
     medium_index: float = 1.33
     beam_waist: float = 1.0
     profile: str = "regularized_constant"
+    polarization: str = "radial"
     core_radius: float = 0.001
     aperture_radius: float = 2.0
     aperture_shape: str = "square"
+    aperture_edge_width: float = 0.2
     square_integration_order: int = 48
     input_plane_x: float = -2.0
     theta_max_deg: float = 80.0
@@ -81,10 +86,14 @@ def _validate_parameters(p: SimulationParameters) -> None:
         raise ValueError("The surrounding-medium index must be positive.")
     if p.profile not in {"radial_gaussian", "regularized_constant"}:
         raise ValueError("Unknown radial-beam profile.")
+    if p.polarization not in {"radial", "azimuthal"}:
+        raise ValueError("The polarization must be 'radial' or 'azimuthal'.")
     if p.core_radius <= 0 or p.aperture_radius <= 0:
         raise ValueError("The core and aperture radii must be positive.")
-    if p.aperture_shape not in {"circle", "square"}:
-        raise ValueError("The aperture shape must be 'circle' or 'square'.")
+    if p.aperture_shape not in {"circle", "square", "soft_circle"}:
+        raise ValueError("The aperture shape must be 'circle', 'square' or 'soft_circle'.")
+    if p.aperture_shape == "soft_circle" and not 0 < p.aperture_edge_width < p.aperture_radius:
+        raise ValueError("aperture_edge_width must lie between 0 and aperture_radius.")
     if p.square_integration_order < 8:
         raise ValueError("Use square_integration_order >= 8.")
     if p.profile == "regularized_constant" and p.core_radius < p.medium_wavelength / 20.0:
@@ -112,11 +121,28 @@ def regularized_constant_amplitude(rho: np.ndarray, core_radius: float) -> np.nd
     return rho / np.sqrt(rho * rho + core_radius * core_radius)
 
 
+def flc2hs(x: np.ndarray, scale: float) -> np.ndarray:
+    """COMSOL flc2hs: smoothed Heaviside step with continuous second derivative.
+
+    Equals 0 for x <= -scale, 1 for x >= scale, and the quintic
+    0.5 + 15/16 t - 5/8 t^3 + 3/16 t^5 (t = x/scale) in between.
+    """
+    t = np.clip(np.asarray(x, dtype=float) / scale, -1.0, 1.0)
+    return 0.5 + t * (15.0 / 16.0 - t * t * (5.0 / 8.0 - 3.0 / 16.0 * t * t))
+
+
 def transverse_amplitude(rho: np.ndarray, p: SimulationParameters) -> np.ndarray:
-    """Return A(rho)/E0 for the selected radial profile."""
+    """Return A(rho)/E0 for the selected radial profile.
+
+    With aperture_shape="soft_circle" the regularized-constant profile is
+    multiplied by the COMSOL mask flc2hs(Rap - rho, dap).
+    """
     if p.profile == "radial_gaussian":
         return radial_gaussian_amplitude(rho, p.beam_waist)
-    return regularized_constant_amplitude(rho, p.core_radius)
+    amplitude = regularized_constant_amplitude(rho, p.core_radius)
+    if p.aperture_shape == "soft_circle":
+        amplitude = amplitude * flc2hs(p.aperture_radius - np.asarray(rho), p.aperture_edge_width)
+    return amplitude
 
 
 def _hankel_spectrum(q: float, p: SimulationParameters) -> float:
@@ -124,18 +150,30 @@ def _hankel_spectrum(q: float, p: SimulationParameters) -> float:
     if p.profile == "radial_gaussian":
         return float(q * p.beam_waist**3 * np.exp(-((q * p.beam_waist) ** 2) / 4.0))
 
-    # A constant-amplitude radial field requires a finite aperture.  This
-    # circular aperture is the axisymmetric counterpart of the finite COMSOL
-    # input boundary.
-    nodes, weights = leggauss(320)
-    rho = 0.5 * p.aperture_radius * (nodes + 1.0)
-    drho = 0.5 * p.aperture_radius * weights
-    amplitude = regularized_constant_amplitude(rho, p.core_radius)
+    # A constant-amplitude field requires a finite aperture: either a hard
+    # circle (radius Rap) or the smooth COMSOL mask, which vanishes for
+    # rho >= Rap + dap.
+    upper = p.aperture_radius + (p.aperture_edge_width if p.aperture_shape == "soft_circle" else 0.0)
+    nodes, weights = leggauss(400)
+    rho = 0.5 * upper * (nodes + 1.0)
+    drho = 0.5 * upper * weights
+    amplitude = transverse_amplitude(rho, p)
     return float(np.sum(drho * rho * amplitude * j1(q * rho)))
 
 
+def polarization_component(p: SimulationParameters) -> int:
+    """Cartesian index of the nonzero field component on the +y axis (z = 0).
+
+    On the +y axis e_rho = +y_hat (index 1) and e_phi = +z_hat (index 2).
+    """
+    return 1 if p.polarization == "radial" else 2
+
+
 def _square_aperture_samples(p: SimulationParameters) -> tuple[np.ndarray, ...]:
-    """Gauss samples of the prescribed field on the square input boundary."""
+    """Gauss samples of the prescribed field on the square input boundary.
+
+    Radial: (y, z)/sqrt(rho^2+eps^2).  Azimuthal: (-z, y)/sqrt(rho^2+eps^2).
+    """
     nodes, weights = leggauss(p.square_integration_order)
     coordinate = p.aperture_radius * nodes
     one_dimensional_weights = p.aperture_radius * weights
@@ -143,6 +181,8 @@ def _square_aperture_samples(p: SimulationParameters) -> tuple[np.ndarray, ...]:
     wy, wz = np.meshgrid(one_dimensional_weights, one_dimensional_weights, indexing="ij")
     rho = np.sqrt(y * y + z * z)
     denominator = np.sqrt(rho * rho + p.core_radius * p.core_radius)
+    if p.polarization == "azimuthal":
+        return y, z, -z / denominator, y / denominator, wy * wz
     return y, z, y / denominator, z / denominator, wy * wz
 
 
@@ -178,8 +218,10 @@ def _raw_spectrum(p: SimulationParameters) -> list[PlaneWave]:
             s_hat = np.array([0.0, -sp, cp])
             if square_samples is None:
                 # Axisymmetric radial fields have only p-polarized spectral
-                # components. Division by the transverse projection ct gives
-                # this compact weight; -i fixes the Fourier phase.
+                # components; azimuthal fields have only s-polarized ones.
+                # Both share the transform -i*H1(q) along e_rho_q or e_phi_q.
+                # The p transverse projection is ct (divided out below); the
+                # s polarization is purely transverse.  -i fixes the phase.
                 scalar_weight = (
                     -1j
                     * transverse_spectrum
@@ -189,20 +231,28 @@ def _raw_spectrum(p: SimulationParameters) -> list[PlaneWave]:
                     * dphi
                     * launch_phase
                 )
-                rays.append(PlaneWave(k_hat, p_hat, s_hat, scalar_weight))
+                if p.polarization == "azimuthal":
+                    rays.append(PlaneWave(k_hat, s_hat, -p_hat, scalar_weight * ct))
+                else:
+                    rays.append(PlaneWave(k_hat, p_hat, s_hat, scalar_weight))
                 continue
 
             y, z, field_y, field_z, spatial_weights = square_samples
             fourier_phase = np.exp(-1j * q * (cp * y + sp * z))
             spectrum_y = np.sum(spatial_weights * field_y * fourier_phase)
             spectrum_z = np.sum(spatial_weights * field_z * fourier_phase)
-            # Project the square-boundary transform onto both physical
-            # polarizations of each propagating plane wave.
-            coefficient_p = ct * (cp * spectrum_y + sp * spectrum_z)
+            # Decompose the square-boundary transform into the two physical
+            # polarizations so that their transverse parts reproduce it
+            # exactly: p_hat has transverse projection ct along e_rho_q, so
+            # its amplitude is the e_rho_q spectral component divided by ct;
+            # s_hat is purely transverse along e_phi_q.
+            coefficient_p = (cp * spectrum_y + sp * spectrum_z) / ct
             coefficient_s = -sp * spectrum_y + cp * spectrum_z
             common_weight = spectral_area_weight * launch_phase / (2.0 * np.pi) ** 2
-            rays.append(PlaneWave(k_hat, p_hat, s_hat, common_weight * coefficient_p))
-            if abs(coefficient_s) > 1e-13 * max(abs(coefficient_p), 1.0):
+            largest = max(abs(coefficient_p), abs(coefficient_s), 1e-300)
+            if abs(coefficient_p) > 1e-13 * largest:
+                rays.append(PlaneWave(k_hat, p_hat, s_hat, common_weight * coefficient_p))
+            if abs(coefficient_s) > 1e-13 * largest:
                 # (s_hat, -p_hat, k_hat) is right-handed and represents the
                 # orthogonal polarization using the same Mie rotation path.
                 rays.append(PlaneWave(k_hat, s_hat, -p_hat, common_weight * coefficient_s))
@@ -247,7 +297,7 @@ def build_radial_spectrum(p: SimulationParameters) -> list[PlaneWave]:
         np.zeros_like(sample_rho),
         rays,
         p.medium_wavenumber,
-    )[1]
+    )[polarization_component(p)]
     target = transverse_amplitude(sample_rho, p) * p.incident_amplitude
     denominator = np.vdot(numerical, numerical)
     if abs(denominator) < 1e-14:
@@ -367,7 +417,7 @@ def verify_solution(p: SimulationParameters) -> dict:
     e_inc = incident_field(
         np.full_like(rho, p.input_plane_x), rho, np.zeros_like(rho), rays, p.medium_wavenumber
     )
-    numerical = np.abs(e_inc[1]) / p.incident_amplitude
+    numerical = np.abs(e_inc[polarization_component(p)]) / p.incident_amplitude
     target = transverse_amplitude(rho, p)
     profile_l2 = float(np.linalg.norm(numerical - target) / np.linalg.norm(target))
 
@@ -427,7 +477,8 @@ def simulate_cross_section(
     e_total = total_field(xx, yy, zz, p, rays)
     i_total = intensity(e_total, p.incident_amplitude)
 
-    data_path = output_dir / "radial_glmt_nearfield_E2_2D.npz"
+    prefix = f"{p.polarization}_glmt"
+    data_path = output_dir / f"{prefix}_nearfield_E2_2D.npz"
     np.savez_compressed(
         data_path,
         x=x,
@@ -459,10 +510,10 @@ def simulate_cross_section(
     ax.set_aspect("equal")
     ax.set_xlabel("x (propagation direction)")
     ax.set_ylabel("y (transverse coordinate)")
-    ax.set_title("Radially polarized illumination: GLMT near-field intensity")
+    ax.set_title(f"{p.polarization.capitalize()}ly polarized illumination: GLMT near-field intensity")
     cbar = fig.colorbar(mesh, ax=ax)
     cbar.set_label(r"$|E|^2/|E_0|^2$")
-    figure_path = output_dir / "radial_glmt_nearfield_E2_2D.png"
+    figure_path = output_dir / f"{prefix}_nearfield_E2_2D.png"
     fig.savefig(figure_path, dpi=220)
     plt.close(fig)
 
@@ -471,7 +522,7 @@ def simulate_cross_section(
         total_field(x_profile, np.zeros_like(x_profile), np.zeros_like(x_profile), p, rays),
         p.incident_amplitude,
     )
-    profile_path = output_dir / "radial_glmt_axis_E2_1D.csv"
+    profile_path = output_dir / f"{prefix}_axis_E2_1D.csv"
     np.savetxt(
         profile_path,
         np.column_stack((x_profile, axial_intensity)),
@@ -491,19 +542,20 @@ def simulate_cross_section(
     profile_axis.set_ylim(bottom=0.0)
     profile_axis.grid(True, color="0.88", linewidth=0.7)
     profile_axis.legend(frameon=False)
-    profile_figure_path = output_dir / "radial_glmt_axis_E2_1D.png"
+    profile_figure_path = output_dir / f"{prefix}_axis_E2_1D.png"
     profile_figure.savefig(profile_figure_path, dpi=220)
     plt.close(profile_figure)
 
     verification = verify_solution(p)
+    unit_vector = "e_rho" if p.polarization == "radial" else "e_phi"
     report = {
         "method": "coherent angular-spectrum generalized Lorenz-Mie theory",
         "coordinate_system": "sphere at origin; propagation +x; transverse plane y-z",
         "incident_profile": (
-            "sqrt(2e)*(rho/w0)*exp[-(rho/w0)^2] e_rho at x=0"
+            f"sqrt(2e)*(rho/w0)*exp[-(rho/w0)^2] {unit_vector} at x=0"
             if p.profile == "radial_gaussian"
             else (
-                "rho/sqrt(rho^2+epsRP^2) e_rho, truncated by a "
+                f"rho/sqrt(rho^2+epsRP^2) {unit_vector}, truncated by a "
                 f"{p.aperture_shape} aperture"
             )
         ),
@@ -539,7 +591,11 @@ def simulate_cross_section(
             "axial_profile_figure": str(profile_figure_path),
         },
     }
-    report_path = output_dir / "verification_report.json"
+    report_path = output_dir / (
+        "verification_report.json"
+        if p.polarization == "radial"
+        else f"verification_report_{p.polarization}.json"
+    )
     report_path.write_text(json.dumps(report, indent=2), encoding="utf-8")
     return report
 
@@ -556,13 +612,19 @@ def parse_args() -> argparse.Namespace:
     parser.add_argument("--output-dir", type=Path, default=Path("output_comsol_radial"))
     parser.add_argument("--wavelength", type=float, default=1.0, help="Vacuum wavelength")
     parser.add_argument("--diameter", type=float, default=2.0, help="Sphere diameter")
-    parser.add_argument("--sphere-index", type=_complex_index, default=1.59 + 0j)
+    parser.add_argument("--sphere-index", type=_complex_index, default=1.90 + 0j)
     parser.add_argument("--medium-index", type=float, default=1.33)
     parser.add_argument("--waist", type=float, default=1.0, help="Radial-Gaussian waist w0")
     parser.add_argument(
         "--profile",
         choices=["radial_gaussian", "regularized_constant"],
         default="regularized_constant",
+    )
+    parser.add_argument(
+        "--polarization",
+        choices=["radial", "azimuthal"],
+        default="radial",
+        help="Transverse field along e_rho (radial) or e_phi (azimuthal)",
     )
     parser.add_argument("--core-radius", type=float, default=0.001, help="COMSOL epsRP")
     parser.add_argument(
@@ -571,7 +633,13 @@ def parse_args() -> argparse.Namespace:
         default=2.0,
         help="Circle radius or square half-width of the finite input aperture",
     )
-    parser.add_argument("--aperture-shape", choices=["circle", "square"], default="square")
+    parser.add_argument("--aperture-shape", choices=["circle", "square", "soft_circle"], default="square")
+    parser.add_argument(
+        "--aperture-edge-width",
+        type=float,
+        default=0.2,
+        help="Edge width dap of the soft_circle mask flc2hs(Rap-rho, dap)",
+    )
     parser.add_argument("--square-integration-order", type=int, default=48)
     parser.add_argument(
         "--input-plane-x",
@@ -597,9 +665,11 @@ def main() -> None:
         medium_index=args.medium_index,
         beam_waist=args.waist,
         profile=args.profile,
+        polarization=args.polarization,
         core_radius=args.core_radius,
         aperture_radius=args.aperture_radius,
         aperture_shape=args.aperture_shape,
+        aperture_edge_width=args.aperture_edge_width,
         square_integration_order=args.square_integration_order,
         input_plane_x=args.input_plane_x,
         theta_max_deg=args.theta_max,
