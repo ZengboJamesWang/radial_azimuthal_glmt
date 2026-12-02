@@ -35,6 +35,12 @@ axis and approaches `E0` outside the regularization core; it is not Gaussian.
 A finite aperture is required because a constant-amplitude field on an
 infinite plane would have infinite power.
 
+The manuscript's calculations use a finite square input window (4 by 4 micrometres)
+rather than a circular aperture, so the square window is the default and the
+main case.  Circular (`--aperture-shape circle`) and smoothly apodised
+(`--aperture-shape soft_circle`) apertures are supported only as special cases,
+for comparison with the square window.
+
 ## Install and run
 
 Python 3.10 or newer is recommended.
