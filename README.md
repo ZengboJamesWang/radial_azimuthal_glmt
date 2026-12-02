@@ -1,11 +1,14 @@
-# Radially polarized generalized Lorenz Mie benchmark
+# Radially and azimuthally polarized generalized Lorenz Mie benchmark
 
 This project provides an independent sphere-scattering benchmark for the
-radially polarized cases in the manuscript.  It matches the manuscript's
+radially and azimuthally polarized cases in the manuscript.  Both polarisations
+are selected with a single option, `--polarization radial` or `--polarization azimuthal`
+(radial is the default).  It matches the manuscript's
 coordinates: the sphere is centered at the origin, propagation is along
 `+x`, and the transverse plane is `y-z`.
 
 The incident field is explicitly defined as the regularized radial Gaussian
+(azimuthal polarisation uses the same amplitude with e_phi in place of e_rho)
 
 ```text
 E_t(rho, x=0) = E0 sqrt(2e) (rho/w0) exp[-(rho/w0)^2] e_rho,
