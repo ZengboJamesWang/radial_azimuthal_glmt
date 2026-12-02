@@ -53,8 +53,7 @@ Numba compiler failure on older Intel macOS toolchains.  If Numba already
 installs cleanly on your machine, a normal `python -m pip install miepython`
 is also fine.
 
-The defaults reproduce the final 2 micrometre-sphere settings extracted from
-`Radial_3D.java`:
+The defaults reproduce the 2 micrometre-sphere settings:
 
 - vacuum wavelength: 1.0 micrometre
 - sphere refractive index: 1.90
@@ -143,37 +142,6 @@ central transition contains non-propagating spatial frequencies and cannot be
 reproduced exactly by a source-free propagating-beam GLMT expansion.  The
 verification report quantifies the resulting profile error rather than hiding
 it.
-
-### Values extracted from Radial_3D.java
-
-The supplied Java export ends with a 2 micrometre-diameter sphere, vacuum
-wavelength 1 micrometre, `n_medium=1.33`, `n_sphere=1.90`, `epsRP=1 nm`, and a
-4 by 4 micrometre transverse computational boundary.  The corresponding
-square-window GLMT approximation is:
-
-```bash
-python radial_mie_glmt.py \
-  --profile regularized_constant \
-  --core-radius 0.001 \
-  --aperture-radius 2.0 \
-  --aperture-shape square \
-  --input-plane-x -2.0 \
-  --wavelength 1.0 \
-  --diameter 2.0 \
-  --sphere-index 1.90 \
-  --medium-index 1.33 \
-  --theta-max 80 \
-  --n-theta 32 \
-  --n-phi 48 \
-  --output-dir output_radial_java
-```
-
-The square window and input-plane position now match the final Java geometry.
-This is still not an exact representation of the COMSOL boundary because the
-prescribed COMSOL field has `Ex=0` and nonzero
-transverse divergence, so it is not a source-free Maxwell plane wave.  GLMT
-projects it onto physically propagating, divergence-free components and the
-verification report therefore shows the unavoidable profile difference.
 
 For a fast numerical check without generating the full map:
 
