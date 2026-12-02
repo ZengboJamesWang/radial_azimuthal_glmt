@@ -227,3 +227,13 @@ sampling, mesh, or plotting problem—not a physical polarization effect.
 This code uses `miepython` for each exact plane-wave Lorenz-Mie near-field
 solution.  The structured beam and GLMT superposition are implemented in
 `radial_mie_glmt.py`.
+
+## COMSOL models
+
+Three COMSOL Multiphysics 6.1 model files are provided in `comsol/`. They are saved without solutions, so run the study in COMSOL to obtain the fields.
+
+- `2D_Linearlypolarized.mph`: 2D linearly polarised benchmark (Mie comparison).
+- `3D_Radial.mph`: 3D radially polarised illumination.
+- `3D_Azimuthal.mph`: 3D azimuthally polarised illumination.
+
+Reference timing: solving the 2 µm sphere, 3D azimuthal model took about 3 minutes on the following machine: Windows Server 2019, 2 × Intel Xeon Silver 4216 (2.10 GHz), 256 GB RAM. Solve time will vary with hardware, mesh settings and the COMSOL version.
