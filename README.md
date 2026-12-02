@@ -228,6 +228,47 @@ This code uses `miepython` for each exact plane-wave Lorenz-Mie near-field
 solution.  The structured beam and GLMT superposition are implemented in
 `radial_mie_glmt.py`.
 
+## Azimuthal polarisation
+
+The same program computes azimuthal polarisation (transverse field along e_phi). Select it with `--polarization azimuthal`. The settings below match the azimuthal 2 µm case in the manuscript: regularisation width ε = 200 nm, a 4 × 4 µm square window and n_p = 1.90.
+
+Calculate the 2 µm sphere (near-field map, axial profile and verification report):
+
+```bash
+python radial_mie_glmt.py \
+  --polarization azimuthal \
+  --profile regularized_constant \
+  --core-radius 0.2 \
+  --aperture-radius 2.0 \
+  --aperture-shape square \
+  --input-plane-x -2.0 \
+  --wavelength 1.0 \
+  --diameter 2.0 \
+  --sphere-index 1.90 \
+  --medium-index 1.33 \
+  --theta-max 80 \
+  --n-theta 48 \
+  --n-phi 48 \
+  --square-integration-order 64 \
+  --output-dir output_azimuthal_2um
+```
+
+On Windows PowerShell, use `.venv\Scripts\python` and put the command on one line, or end each line with a backtick instead of a backslash.
+
+To check the incident profile and numerical convergence without computing the field map:
+
+```bash
+python radial_mie_glmt.py --verify-only --polarization azimuthal --core-radius 0.2 \
+  --aperture-shape square --input-plane-x -2.0 --square-integration-order 64 \
+  --n-theta 48 --n-phi 48
+```
+
+For the 1 µm and 3 µm spheres, change `--diameter` and `--output-dir`, for example `--diameter 1.0 --output-dir output_azimuthal_1um` and `--diameter 3.0 --output-dir output_azimuthal_3um`.
+
+Output files use the prefix `azimuthal_glmt`, for example `azimuthal_glmt_nearfield_E2_2D.npz` and `azimuthal_glmt_axis_E2_1D.csv`. The verification report is `verification_report_azimuthal.json`.
+
+Note: `plot_transverse_profiles.py` currently supports radial polarisation only. Its output names and folder are fixed in the script, so transverse profiles for azimuthal polarisation need a separate step.
+
 ## COMSOL models
 
 Three COMSOL Multiphysics 6.1 model files are provided in `comsol/`. They are saved without solutions, so run the study in COMSOL to obtain the fields.
