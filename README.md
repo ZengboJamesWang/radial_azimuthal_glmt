@@ -188,7 +188,7 @@ repository (commit `5aa2341` corresponds to the version used in the manuscript).
 
 ## Licence
 
-[To be decided before publication.]
+MIT License. See [LICENSE](LICENSE).
 
 ## Contact
 
