@@ -57,7 +57,7 @@ The defaults reproduce the final 2 micrometre-sphere settings extracted from
 `Radial_3D.java`:
 
 - vacuum wavelength: 1.0 micrometre
-- sphere refractive index: 1.59
+- sphere refractive index: 1.90
 - water refractive index: 1.33
 - sphere diameter: 2.0 micrometres
 - regularized-constant radial profile
@@ -80,7 +80,7 @@ python radial_mie_glmt.py \
   --input-plane-x -2.0 \
   --wavelength 1.0 \
   --diameter 2.0 \
-  --sphere-index 1.59 \
+  --sphere-index 1.90 \
   --medium-index 1.33 \
   --theta-max 80 \
   --n-theta 32 \
@@ -147,7 +147,7 @@ it.
 ### Values extracted from Radial_3D.java
 
 The supplied Java export ends with a 2 micrometre-diameter sphere, vacuum
-wavelength 1 micrometre, `n_medium=1.33`, `n_sphere=1.59`, `epsRP=1 nm`, and a
+wavelength 1 micrometre, `n_medium=1.33`, `n_sphere=1.90`, `epsRP=1 nm`, and a
 4 by 4 micrometre transverse computational boundary.  The corresponding
 square-window GLMT approximation is:
 
@@ -160,7 +160,7 @@ python radial_mie_glmt.py \
   --input-plane-x -2.0 \
   --wavelength 1.0 \
   --diameter 2.0 \
-  --sphere-index 1.59 \
+  --sphere-index 1.90 \
   --medium-index 1.33 \
   --theta-max 80 \
   --n-theta 32 \
