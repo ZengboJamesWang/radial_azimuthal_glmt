@@ -2,7 +2,7 @@
 """Plot the publication figure: effect of eps on the post-sphere field.
 
 Reads data written by fig_eps_compute.py; writes PDF (vector), PNG and TIFF
-(600 dpi) to figures_revision/.
+(600 dpi) to figures/.
 """
 
 from __future__ import annotations

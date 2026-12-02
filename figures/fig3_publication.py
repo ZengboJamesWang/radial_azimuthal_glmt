@@ -4,7 +4,7 @@
 (a) GLMT |E|^2/|E0|^2 map (glmt_map.npz, x in [-2,4] um, y in [-2,2] um, z = 0)
 (b) COMSOL map (comsol_screenshot.png, cropped; low resolution, see caption note)
 (c) transverse profile along y at x/a = 1.6: COMSOL (Azi_2um_1.6um_cleaned.csv) vs GLMT
-(d) dark-core width d/a versus x/a: COMSOL vs GLMT (output_comsol_azi_compare_rad2um/comparison_metrics.json)
+(d) dark-core width d/a versus x/a: COMSOL vs GLMT (results/comparisons/output_comsol_azi_compare_rad2um/comparison_metrics.json)
 
 Outputs: fig3_publication.pdf, fig3_publication.tiff (300 dpi), fig3_publication.png (preview).
 Run with the radial_mie_glmt .venv python from this folder.
@@ -22,7 +22,7 @@ from PIL import Image
 
 HERE = Path(__file__).resolve().parent
 FIGV = Path("/Volumes/home/BU_OneDrive/Desktop2/LLM_Paper/Revision/figv/Azi 2 um")
-METRICS = HERE.parent / "output_comsol_azi_compare_rad2um" / "comparison_metrics.json"
+METRICS = HERE.parent / "results" / "comparisons" / "output_comsol_azi_compare_rad2um" / "comparison_metrics.json"
 X_CUT = 1.6   # um (x/a = 1.6)
 A = 1.0       # sphere radius, um
 VMAX = 39.0

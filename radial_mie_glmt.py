@@ -609,7 +609,7 @@ def _complex_index(value: str) -> complex:
 
 def parse_args() -> argparse.Namespace:
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--output-dir", type=Path, default=Path("output_comsol_radial"))
+    parser.add_argument("--output-dir", type=Path, default=Path("results/radial"))
     parser.add_argument("--wavelength", type=float, default=1.0, help="Vacuum wavelength")
     parser.add_argument("--diameter", type=float, default=2.0, help="Sphere diameter")
     parser.add_argument("--sphere-index", type=_complex_index, default=1.90 + 0j)

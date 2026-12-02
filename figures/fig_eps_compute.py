@@ -12,7 +12,7 @@ Numerics: angular spectrum theta <= 80 deg, n_theta = 64, n_phi = 32.
 Observation planes start 5 nm outside the rear surface (x = a + 5 nm) to avoid
 evaluating the discontinuous normal field exactly on the interface.
 
-Output: figures_revision/data/eps_<pol>_<eps>nm.npz (transverse y-cuts at
+Output: figures/data/eps_<pol>_<eps>nm.npz (transverse y-cuts at
 z = 0 for every plane) and eps_metrics.json.
 """
 

@@ -6,7 +6,7 @@ n_p = 1.90, n_m = 1.33, epsRP = 0.2 um, square order 64, n_theta = n_phi = 48).
 Domain: x in [-2, 4] um (input plane at -2 um, sphere centred at 0),
 y in [-2, 2] um, z = 0.
 
-Usage: .venv/bin/python figures_revision/fig_comsol_domain_map.py [--nx 601 --ny 401] [--out DIR]
+Usage: .venv/bin/python figures/fig_comsol_domain_map.py [--nx 601 --ny 401] [--out DIR]
 """
 from __future__ import annotations
 
@@ -45,7 +45,7 @@ def main() -> None:
     ap.add_argument("--x1", type=float, default=4.0)
     ap.add_argument("--y-half", type=float, default=2.0)
     ap.add_argument("--polarization", choices=["radial", "azimuthal"], default="azimuthal")
-    ap.add_argument("--out", type=Path, default=ROOT / "output_comsol_domain_map")
+    ap.add_argument("--out", type=Path, default=ROOT / "results" / "domain_map")
     ap.add_argument("--workers", type=int, default=4)
     ap.add_argument("--limit", type=int, default=None, help="Use only first N rays (timing tests)")
     args = ap.parse_args()

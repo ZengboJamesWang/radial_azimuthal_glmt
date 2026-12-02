@@ -15,6 +15,9 @@ from pathlib import Path
 import matplotlib.pyplot as plt
 import numpy as np
 
+import sys as _sys
+from pathlib import Path as _Path
+_sys.path.insert(0, str(_Path(__file__).resolve().parents[1]))  # repo root
 from radial_mie_glmt import SimulationParameters, build_radial_spectrum, intensity, total_field
 
 CORE_RADII = [0.001, 0.01, 0.05, 0.1, 0.2]  # epsRP in micrometres

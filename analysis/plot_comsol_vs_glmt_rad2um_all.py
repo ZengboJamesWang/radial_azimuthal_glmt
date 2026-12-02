@@ -6,7 +6,7 @@ import json
 import matplotlib.pyplot as plt
 import numpy as np
 
-OUT = Path(sys.argv[1] if len(sys.argv) > 1 else "output_comsol_compare_rad2um")
+OUT = Path(sys.argv[1] if len(sys.argv) > 1 else "results/comparisons/output_comsol_compare_rad2um")
 data = np.genfromtxt(OUT / "comsol_vs_glmt_rad2um_points.csv", delimiter=",", names=True)
 metrics = json.loads((OUT / "comparison_metrics.json").read_text())["comparison"]
 

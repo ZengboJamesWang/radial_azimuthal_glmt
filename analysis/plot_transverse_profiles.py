@@ -9,11 +9,14 @@ from pathlib import Path
 import matplotlib.pyplot as plt
 import numpy as np
 
+import sys as _sys
+from pathlib import Path as _Path
+_sys.path.insert(0, str(_Path(__file__).resolve().parents[1]))  # repo root
 from radial_mie_glmt import SimulationParameters, build_radial_spectrum, intensity, total_field
 
 
 def main() -> None:
-    output_dir = Path("output_square_glmt")
+    output_dir = Path("results/transverse_profiles")
     output_dir.mkdir(parents=True, exist_ok=True)
 
     parameters = SimulationParameters(

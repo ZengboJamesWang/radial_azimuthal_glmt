@@ -19,6 +19,9 @@ from pathlib import Path
 import matplotlib.pyplot as plt
 import numpy as np
 
+import sys as _sys
+from pathlib import Path as _Path
+_sys.path.insert(0, str(_Path(__file__).resolve().parents[1]))  # repo root
 from radial_mie_glmt import SimulationParameters, build_radial_spectrum, intensity, total_field
 
 FNAME = re.compile(r"(Rad|Azi)_2um_([0-9.]+)um(_cleaned)?\.csv$")
@@ -73,7 +76,7 @@ def main() -> None:
     files = []
     prefix = "Rad" if args.polarization == "radial" else "Azi"
     if args.out is None:
-        args.out = Path(f"output_comsol_{prefix.lower()}_compare_rad2um")
+        args.out = Path("results/comparisons") / f"output_comsol_{prefix.lower()}_compare_rad2um"
     for f in sorted(args.data.glob(f"{prefix}_2um_*um*.csv")):
         m = FNAME.search(f.name)
         if m:

@@ -21,7 +21,7 @@ HERE = Path(__file__).resolve().parent
 FIGV = Path("/Volumes/home/BU_OneDrive/Desktop2/LLM_Paper/Revision/figv/Azi 2 um")
 X_CUT = 1.6  # um, panel (c)
 COMSOL_CSV = FIGV / "Azi_2um_1.6um_cleaned.csv"
-METRICS = HERE.parent / "output_comsol_azi_compare_rad2um" / "comparison_metrics.json"
+METRICS = HERE.parent / "results" / "comparisons" / "output_comsol_azi_compare_rad2um" / "comparison_metrics.json"
 VMAX = 39.0
 A = 1.0  # sphere radius (um)
 

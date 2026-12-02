@@ -1,215 +1,85 @@
-# Radially and azimuthally polarized generalized Lorenz Mie benchmark
+# radial_azimuthal_glmt
 
-This project provides an independent sphere-scattering benchmark for the
-radially and azimuthally polarized cases in the manuscript.  Both polarisations
-are selected with a single option, `--polarization radial` or `--polarization azimuthal`
-(radial is the default).  It matches the manuscript's
-coordinates: the sphere is centered at the origin, propagation is along
-`+x`, and the transverse plane is `y-z`.
+Generalised Lorenz–Mie theory (GLMT) benchmark for radially and azimuthally
+polarised light scattered by a dielectric sphere, with a finite square input
+window, together with the COMSOL Multiphysics 6.1 models used for the
+comparison.
 
-The incident field is explicitly defined as the regularized radial Gaussian
-(azimuthal polarisation uses the same amplitude with e_phi in place of e_rho)
+This repository accompanies the manuscript *LLM-Assisted Modelling and
+Simulation of Polarisation-Dependent Light Scattering by Microspheres*
+(Arunakiri, Huang and Wang; MDPI Photonics, under review).
 
-```text
-E_t(rho, x=0) = E0 sqrt(2e) (rho/w0) exp[-(rho/w0)^2] e_rho,
-rho = sqrt(y^2+z^2),  e_rho = (0,y/rho,z/rho).
+## Scope
+
+- **Polarisations:** radial (default) and azimuthal, selected with
+  `--polarization radial` or `--polarization azimuthal`.
+- **Geometry:** sphere centred at the origin, propagation along `+x`,
+  transverse plane `y–z`, input plane at `x = −2 µm` for a 2 µm sphere.
+- **Input aperture:** the main case is a finite **4 × 4 µm square window**, as in
+  the manuscript. Circular (`circle`) and smoothly apodised (`soft_circle`)
+  apertures are available only as special cases for comparison.
+- **Regularisation:** the incident amplitude is `A(ρ) = E₀ ρ / √(ρ² + ε²)`,
+  which is zero on the axis and approaches `E₀` outside a core of width `ε`
+  (manuscript: `ε = 200 nm`).
+- **Method:** the incident field is decomposed into divergence-free plane-wave
+  components (p-polarised for radial, s-polarised for azimuthal). Each component
+  is scattered with exact Lorenz–Mie theory and the fields are summed coherently.
+  The GLMT implementation uses `miepython` for the Lorenz–Mie step.
+
+Intensities are normalised to `|E₀|²` with `E₀ = 1`.
+
+## Repository layout
+
+| Path | Contents |
+|------|----------|
+| `radial_mie_glmt.py` | Core GLMT solver and command-line interface. |
+| `tests/` | Unit tests (`pytest`). |
+| `analysis/` | Analysis and comparison scripts (COMSOL comparisons, sweeps, convergence checks). |
+| `figures/` | Scripts that generate the manuscript figures (supplementary figures S1–S4 and the Figure 3 comparison). |
+| `comsol/` | COMSOL 6.1 model files (see below). |
+| `results/` | Saved comparison outputs used in the manuscript. |
+| `archive/` | Superseded material kept for reference (not used by the current code). |
+| `requirements.txt` | Python dependencies. |
+
+## Installation
+
+Python 3.10 or newer is recommended. Tested on Windows with Python 3.13; macOS and Linux are not yet tested.
+
+**Windows (PowerShell)**
+
+```powershell
+python -m venv .venv
+.venv\Scripts\activate
+python -m pip install -r requirements.txt
+python -m pip install --no-deps miepython==3.3.0
 ```
 
-Thus `A(0)=0`; there is no numerical division by zero or arbitrary value at
-the axis.  The code converts this profile into a divergence-free propagating
-angular spectrum.  It scatters every complex p-polarized plane-wave component
-with exact Lorenz-Mie theory and sums the fields coherently.  This is the
-angular-spectrum form of generalized Lorenz-Mie theory (GLMT).
-
-The solver also supports the regularized, nearly constant-amplitude field in
-the COMSOL model:
-
-```text
-Ex = 0
-Ey = E0*(y-y0)/sqrt((y-y0)^2+(z-z0)^2+epsRP^2)
-Ez = E0*(z-z0)/sqrt((y-y0)^2+(z-z0)^2+epsRP^2)
-```
-
-Its scalar amplitude is `A(rho)=E0*rho/sqrt(rho^2+epsRP^2)`.  It is zero on
-axis and approaches `E0` outside the regularization core; it is not Gaussian.
-A finite aperture is required because a constant-amplitude field on an
-infinite plane would have infinite power.
-
-The manuscript's calculations use a finite square input window (4 by 4 micrometres)
-rather than a circular aperture, so the square window is the default and the
-main case.  Circular (`--aperture-shape circle`) and smoothly apodised
-(`--aperture-shape soft_circle`) apertures are supported only as special cases,
-for comparison with the square window.
-
-## Install and run
-
-Python 3.10 or newer is recommended.
-
-Open a terminal and change to the project folder. On macOS, the project is at
-`/Users/christinekun/radial_mie_glmt`:
+**macOS or Linux (bash/zsh)**
 
 ```bash
-cd /Users/christinekun/radial_mie_glmt
-python -m venv .venv
+python3 -m venv .venv
 source .venv/bin/activate
 python -m pip install -r requirements.txt
 python -m pip install --no-deps miepython==3.3.0
 ```
 
-`miepython` declares the Numba JIT package as a dependency, but this solver
-uses its tested pure-NumPy backend.  Installing it with `--no-deps` avoids a
-Numba compiler failure on older Intel macOS toolchains.  If Numba already
-installs cleanly on your machine, a normal `python -m pip install miepython`
-is also fine.
+`miepython` declares Numba as a dependency, but the solver uses its pure-NumPy
+backend. The `--no-deps` install avoids a Numba compiler failure on some older
+Intel macOS toolchains. A normal `pip install miepython` also works where Numba
+installs cleanly.
 
-The defaults reproduce the 2 micrometre-sphere settings:
-
-- vacuum wavelength: 1.0 micrometre
-- sphere refractive index: 1.90
-- water refractive index: 1.33
-- sphere diameter: 2.0 micrometres
-- regularized-constant radial profile
-- `epsRP`: 0.001 micrometre (1 nm)
-- square input window: 4 by 4 micrometres
-- input plane: x = -2.0 micrometres
-
-### Reproduce the current calculation
-
-The current saved result set uses a square window and a converged angular
-quadrature. From the project folder, activate the environment and run:
+Run the tests to check the installation:
 
 ```bash
-source .venv/bin/activate
-python radial_mie_glmt.py \
-  --profile regularized_constant \
-  --core-radius 0.001 \
-  --aperture-radius 2.0 \
-  --aperture-shape square \
-  --input-plane-x -2.0 \
-  --wavelength 1.0 \
-  --diameter 2.0 \
-  --sphere-index 1.90 \
-  --medium-index 1.33 \
-  --theta-max 80 \
-  --n-theta 32 \
-  --n-phi 48 \
-  --square-integration-order 64 \
-  --output-dir output_square_glmt
-
-python plot_transverse_profiles.py
+python -m pytest -q tests
 ```
 
-The first command calculates and saves the 2D field map, axial intensity
-profile, numerical arrays, and verification report. The second calculates the
-transverse profiles at `x = 1.0`, `1.9`, and `2.5` micrometres and saves them
-in the same `output_square_glmt` folder. Existing files with matching names
-are overwritten when these commands are rerun.
+## Quick start
 
-To run only the incident-profile and numerical checks without calculating
-field maps, use:
+Default settings are: λ₀ = 1 µm, n_sphere = 1.90, n_medium = 1.33, diameter 2 µm,
+ε = 1 nm, a 4 × 4 µm square window and input plane at `x = −2 µm`.
 
-```bash
-python radial_mie_glmt.py --verify-only \
-  --aperture-shape square \
-  --input-plane-x -2.0 \
-  --square-integration-order 64 \
-  --n-theta 32 \
-  --n-phi 48
-```
-
-To open the current output folder in Finder on macOS:
-
-```bash
-open output_square_glmt
-```
-
-To run the 1 and 3 micrometre diameter cases:
-
-```bash
-python radial_mie_glmt.py --diameter 1 --output-dir output_d1
-python radial_mie_glmt.py --diameter 3 --output-dir output_d3
-```
-
-To select the COMSOL profile, substitute the model's actual `epsRP` and input
-boundary radius:
-
-```bash
-python radial_mie_glmt.py \
-  --profile regularized_constant \
-  --core-radius 0.02 \
-  --aperture-radius 3.0 \
-  --aperture-shape square \
-  --theta-max 80 \
-  --n-theta 32 \
-  --n-phi 48 \
-  --output-dir output_comsol_profile
-```
-
-The finer angular quadrature is needed for the hard finite aperture. If
-`epsRP` is much smaller than the wavelength, the very sharp
-central transition contains non-propagating spatial frequencies and cannot be
-reproduced exactly by a source-free propagating-beam GLMT expansion.  The
-verification report quantifies the resulting profile error rather than hiding
-it.
-
-For a fast numerical check without generating the full map:
-
-```bash
-python radial_mie_glmt.py --verify-only
-```
-
-## Outputs
-
-- `radial_glmt_nearfield_E2_2D.png`: total-field intensity in the meridional
-  `x-y` plane.
-- `radial_glmt_nearfield_E2_2D.npz`: complex `Ex`, `Ey`, `Ez`, intensity, and
-  coordinate arrays for quantitative comparison with COMSOL.
-- `radial_glmt_axis_E2_1D.png`: on-axis `|E|^2/|E0|^2` verification plot.
-- `radial_glmt_axis_E2_1D.csv`: numerical values used in the axial plot.
-- `verification_report.json`: incident-profile error, angular quadrature
-  convergence, and rotational-symmetry error.
-
-Generate Figure-6-style transverse y and z profiles at x = 1.0, 1.9, and
-2.5 micrometres with:
-
-```bash
-python plot_transverse_profiles.py
-```
-
-## Matching the COMSOL model
-
-The GLMT and COMSOL results are comparable only if both use the same incident
-amplitude function, waist, reference plane, wavelength, indices, and sphere
-position.  For the Gaussian option, use this profile at the input boundary:
-
-```text
-rho = sqrt(y^2+z^2)
-A   = E0*sqrt(2*exp(1))*(rho/w0)*exp(-(rho/w0)^2)
-Ey  = if(rho>eps,A*y/rho,0)
-Ez  = if(rho>eps,A*z/rho,0)
-```
-
-For the screenshot's profile, pass the same `epsRP` and finite aperture to the
-GLMT code. Export the unsmoothed complex COMSOL fields on an `x-y` plane using
-the same coordinate grid as the `.npz` file before calculating intensity
-errors.
-
-## Interpretation
-
-For an on-axis sphere and an axisymmetric radial beam, scalar intensity must
-be rotationally symmetric about `x`.  The report evaluates this directly on a
-transverse circle.  A large COMSOL `y-z` asymmetry is therefore a model,
-sampling, mesh, or plotting problem—not a physical polarization effect.
-
-This code uses `miepython` for each exact plane-wave Lorenz-Mie near-field
-solution.  The structured beam and GLMT superposition are implemented in
-`radial_mie_glmt.py`.
-
-## Azimuthal polarisation
-
-The same program computes azimuthal polarisation (transverse field along e_phi). Select it with `--polarization azimuthal`. The settings below match the azimuthal 2 µm case in the manuscript: regularisation width ε = 200 nm, a 4 × 4 µm square window and n_p = 1.90.
-
-Calculate the 2 µm sphere (near-field map, axial profile and verification report):
+### Azimuthal polarisation (manuscript settings: ε = 200 nm)
 
 ```bash
 python radial_mie_glmt.py \
@@ -227,12 +97,13 @@ python radial_mie_glmt.py \
   --n-theta 48 \
   --n-phi 48 \
   --square-integration-order 64 \
-  --output-dir output_azimuthal_2um
+  --output-dir results/azimuthal_2um
 ```
 
-On Windows PowerShell, use `.venv\Scripts\python` and put the command on one line, or end each line with a backtick instead of a backslash.
+For the 1 µm and 3 µm spheres, change `--diameter` and `--output-dir`
+(for example `--diameter 1.0 --output-dir results/azimuthal_1um`).
 
-To check the incident profile and numerical convergence without computing the field map:
+Check the incident profile and numerical convergence without computing the field map:
 
 ```bash
 python radial_mie_glmt.py --verify-only --polarization azimuthal --core-radius 0.2 \
@@ -240,18 +111,85 @@ python radial_mie_glmt.py --verify-only --polarization azimuthal --core-radius 0
   --n-theta 48 --n-phi 48
 ```
 
-For the 1 µm and 3 µm spheres, change `--diameter` and `--output-dir`, for example `--diameter 1.0 --output-dir output_azimuthal_1um` and `--diameter 3.0 --output-dir output_azimuthal_3um`.
+On Windows PowerShell, put each command on one line, or end each line with a
+backtick instead of a backslash.
 
-Output files use the prefix `azimuthal_glmt`, for example `azimuthal_glmt_nearfield_E2_2D.npz` and `azimuthal_glmt_axis_E2_1D.csv`. The verification report is `verification_report_azimuthal.json`.
+### Radial polarisation
 
-Note: `plot_transverse_profiles.py` currently supports radial polarisation only. Its output names and folder are fixed in the script, so transverse profiles for azimuthal polarisation need a separate step.
+The same options apply with `--polarization radial` (the default). For example:
+
+```bash
+python radial_mie_glmt.py \
+  --profile regularized_constant \
+  --core-radius 0.2 \
+  --aperture-radius 2.0 \
+  --aperture-shape square \
+  --input-plane-x -2.0 \
+  --wavelength 1.0 \
+  --diameter 2.0 \
+  --sphere-index 1.90 \
+  --medium-index 1.33 \
+  --theta-max 80 \
+  --n-theta 48 \
+  --n-phi 48 \
+  --square-integration-order 64 \
+  --output-dir results/radial_2um
+```
+
+## Outputs
+
+Each run writes files named after the polarisation (`radial_glmt_…` or `azimuthal_glmt_…`):
+
+- `…_nearfield_E2_2D.png` and `.npz`: total-field intensity in the meridional `x–y`
+  plane, with complex `Ex`, `Ey`, `Ez` and the coordinate arrays.
+- `…_axis_E2_1D.png` and `.csv`: on-axis `|E|²/|E₀|²`.
+- `verification_report_<polarisation>.json`: incident-profile error, angular
+  quadrature convergence and rotational-symmetry error.
+
+Transverse profiles at several axial positions are produced by
+`analysis/plot_transverse_profiles.py`. This script currently supports radial
+polarisation only.
+
+## Matching a COMSOL model
+
+GLMT and COMSOL are comparable only when both use the same incident amplitude,
+regularisation width, aperture, wavelength, refractive indices and sphere
+position. Export unsmoothed complex COMSOL fields on an `x–y` plane using the
+same grid as the `.npz` output before computing intensity errors.
+
+The COMSOL profile is `Ey = E₀ (y−y₀)/√((y−y₀)² + (z−z₀)² + ε²)` and
+`Ez = E₀ (z−z₀)/√(…)` for radial polarisation. For azimuthal polarisation the
+transverse components are `(−z, y)/√(…)` times `E₀`.
+
+A finite aperture is required because a constant-amplitude field on an infinite
+plane carries infinite power. The GLMT projection of the prescribed COMSOL
+boundary field onto divergence-free components introduces a small, reported
+profile difference; the verification report quantifies it.
 
 ## COMSOL models
 
-Three COMSOL Multiphysics 6.1 model files are provided in `comsol/`. They are saved without solutions, so run the study in COMSOL to obtain the fields.
+Three COMSOL Multiphysics 6.1 model files are in `comsol/`. They are saved
+without solutions, so run the study in COMSOL to obtain the fields.
 
-- `2D_Linearlypolarized.mph`: 2D linearly polarised benchmark (Mie comparison).
-- `3D_Radial.mph`: 3D radially polarised illumination.
-- `3D_Azimuthal.mph`: 3D azimuthally polarised illumination.
+| File | Description |
+|------|-------------|
+| `2D_Linearlypolarized.mph` | 2D linearly polarised benchmark (Mie comparison). |
+| `3D_Radial.mph` | 3D radially polarised illumination. |
+| `3D_Azimuthal.mph` | 3D azimuthally polarised illumination. |
 
-Reference timing: solving the 2 µm sphere, 3D azimuthal model took about 3 minutes on the following machine: Windows Server 2019, 2 × Intel Xeon Silver 4216 (2.10 GHz), 256 GB RAM. Solve time will vary with hardware, mesh settings and the COMSOL version.
+Reference timing: about 3 minutes to solve the 2 µm sphere, 3D azimuthal model,
+on Windows Server 2019 with 2 × Intel Xeon Silver 4216 (2.10 GHz) and 256 GB RAM.
+Solve time depends on hardware, mesh settings and COMSOL version.
+
+## Citation
+
+If you use this code or the models, please cite the manuscript above and this
+repository (commit `5aa2341` corresponds to the version used in the manuscript).
+
+## Licence
+
+[To be decided before publication.]
+
+## Contact
+
+Zengbo Wang, Bangor University — z.wang@bangor.ac.uk
